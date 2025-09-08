@@ -1,0 +1,803 @@
+ <!DOCTYPE html>
+<html>
+
+<head> <!-- page title and style guide-->
+<title>ThreadFinder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+<style> /* main css style guide*/
+:root {
+  /* colors for the page: currently we're just using */
+  --main-Box-Fill: rgb(255, 255, 255);
+  --main-Box-Border: rgb(10, 10, 10);
+  --first-Box-Fill: rgb(174, 173, 173);
+  --first-Box-Border: rgb(114, 113, 113);
+  --second-Box-Fill: rgb(127, 126, 126);
+  --second-Box-Border: rgb(83, 83, 83);
+  --run-Button-Fill: rgb(250, 97, 80);
+  --run-Button-Border: rgb(0,0,0);
+  --Tab-Pixel-Width: 3vw;
+  --round: 4px;
+}
+/* The rest of the CSS file */
+.siteFrame{
+  display: grid;
+  height: 92vh;
+  grid-template-columns: 34vw 63vw;
+  gap: 2vw;
+}
+.settingBox{ /* style for settings box */
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  grid-column-start: 1;
+  grid-column-end: 2;
+  padding: 8px;
+  display: grid;
+  row-gap: 8px;
+  column-gap: 1vw;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 20% 17% 58%;
+  border-right: 2px solid var(--main-Box-Border);
+  background-color: var(--main-Box-Fill);
+}
+.titleBox{ /* box that holds the settings title and any other stuff that stays in that row */
+  border-bottom: 1px solid var(--main-Box-Border);
+  height: 5vh;
+}
+.titleText{ /* title text */
+  font-size: 3.6vh;
+  color: var(--main-Box-Border);
+}
+.threadBoxMain{ /* the grouping box for the s/c/e selections */
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  grid-row-start: 1;
+  grid-row-end: 2;
+  grid-column-start: 1;
+  grid-column-end: 3;
+  /* internal grid system below*/
+  display: grid;
+  row-gap: 5%;
+  column-gap: 2%;
+  grid-template-rows: auto auto auto;
+  grid-template-columns: auto;
+  padding-bottom: 5%;
+  border-bottom: 1px solid gray;
+}
+.threadBox{ /* individual styling for ONE thread selection */
+  background-color: var(--first-Box-Fill);
+  border: 1px solid var(--first-Box-Border);
+  padding-top: 1vh;
+  padding-bottom: 1vh;
+  padding-left: .5vw;
+  border-radius: var(--round);
+}
+.ran{ /* randomizer button */
+  background-color: var(--main-Box-Fill);
+}
+.threadChoice{
+  background-color: white;
+}
+.threadInvalid{
+  background-color: red;
+}
+.threadValid{
+  background-color: white;
+}
+.quality{ /* grouping box for quality slider and text display */
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  grid-row-start: 2;
+  grid-row-end: 3;
+  grid-column-start: 1;
+  grid-column-end: 2;
+  /* internal settings*/
+  background-color: var(--first-Box-Fill); /* make this lighter later */
+  border: 1px solid var(--first-Box-Border);
+  padding-left: 8px;
+  border-radius: var(--round);
+}
+.runHousing{ /* grouping box for the run button and its extra element*/
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  grid-row-start: 2;
+  grid-row-end: 3;
+  grid-column-start: 2;
+  grid-column-end: 3;
+  /* internal settings */
+  display:grid;
+  background-color: var(--first-Box-Fill);
+  border: 1px solid var(--first-Box-Border);
+  padding: 8px;
+  grid-template-columns: 4fr 1.5fr;
+  grid-template-rows: 1fr 1fr;
+  row-gap: 0px;
+  column-gap: 8px;
+  border-radius: var(--round);
+}
+.qNumber{ /* text display for q */
+  font-size: 2.5vh;
+  color: var(--main-Box-Border);
+  width: 15vw;
+}
+.slider{ /* q slider */
+  background-color: black;
+ 
+}
+.runButton{ /* the run button */
+  width: 100%;
+  height: 100%;
+  grid-row-start: 1;
+  grid-row-end: 3;
+  grid-column-start: 1;
+  grid-column-end: 2;
+  background-color: var(--run-Button-Fill);
+  border: 0px;
+  border-radius: 5%;
+}
+.run-click{
+  border-top: 2px solid var(--second-Box-Fill);
+  border-left: 2px solid var(--second-Box-Fill);
+  border-bottom: 2px solid var(--first-Box-Fill);
+  border-right: 2px solid var(--first-Box-Fill);
+}
+.run-rest{
+  border-top: 2px solid var(--first-Box-Fill);
+  border-left: 2px solid var(--first-Box-Fill);
+  border-bottom: 2px solid var(--second-Box-Fill);
+  border-right: 2px solid var(--second-Box-Fill);
+}
+.extraRunStuff{ /* run housing extra stuff grouping*/
+  width: 100%;
+  height: 100%;
+  grid-row-start: 1;
+  grid-row-end: 3;
+  grid-column-start: 2;
+  grid-column-end: 3;
+  background-color: var(--second-Box-Fill);
+  border: 1px solid var(--second-Box-Border);
+  border-radius: var(--round);
+}
+.ccButton{
+  color: red;
+}
+.toggleButton{
+  color: black;
+}
+.clicked { /* style for a selected mode button*/
+  background-color: lightgreen;
+}
+.unclicked { /* style for an unselected mode button*/
+  background-color: white;
+}
+.otherBox{ /* advanced settings grouping*/
+  width: 100%;
+  height: 100%;
+  grid-row-start: 3;
+  grid-row-end: 4;
+  grid-column-start: 1;
+  grid-column-end: 3;
+  /* internal settings*/
+  display:grid;
+  grid-template-rows: 13% 87%;
+  gap: 0px;
+}
+.tabsBar{ /* the bar where the tabs go */
+  width: 100%;
+  height: 100%;
+  grid-row-start: 1;
+  grid-row-end: 1;
+  /* internal settings*/
+  display:flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+}
+.tab{ /* tab styling */
+  width: 8vw;
+  height: 90%;
+}
+.clickedTab{ /* subclass for when a tab is clicked */
+  background-color: var(--first-Box-Fill);
+  border: 1px solid var(--first-Box-Fill);
+  border-radius: 5%;
+}
+.unclickedTab{ /* subclass for an unclicked tab*/
+  background-color: var(--second-Box-Fill);
+  border: 1px solid var(--second-Box-Fill);
+   border-radius: 5%;
+}
+.advancedSettingsBody{ /* grouping for the tab bodies */
+  width: 100%;
+  height: 100%;
+  grid-row-start: 2;
+  grid-row-end: 3;
+  /* internal settings*/
+  background-color: var(--first-Box-Fill);
+  border-radius: var(--round);
+  padding: 2px;
+}
+.tabBody{ /* tab body styling */
+  padding: 0px;
+}
+.inactive{ /* for deactivating a tabBody*/
+  display: none;
+}
+.active{ /* for activating a tabBody*/
+  display:block;
+}
+.displayBox{ /* the display box for the output*/
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box; 
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 49% 49%;
+  column-gap: 1vw;
+  grid-template-rows: 58% 38%;
+  row-gap: 1vw;
+  border: 1px solid gray;
+}
+.textDisplay{
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box; 
+  border: 4px solid black;
+  grid-row-start: 1;
+  grid-row-end: 2;
+  grid-column-start: 1;
+  grid-column-end: 2;
+  padding: 10px;
+  margin: 0px;
+  
+  
+}
+.display1{
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  grid-row-start: 1;
+  grid-row-end: 2;
+  grid-column-start: 2;
+  grid-column-end: 3;
+  border: 4px solid black;
+  padding: 10px;
+}
+.display2{
+  border: 4px solid blue;
+  width: 100%;
+  height: 100%;
+  grid-row-start: 2;
+  grid-row-end: 5;
+  grid-column-start: 4;
+  grid-column-end: 6;
+}
+.display3{
+  border: 4px solid green;
+  width: 100%;
+  height: 100%;
+  grid-row-start: 2;
+  grid-row-end: 5;
+  grid-column-start: 4;
+  grid-column-end: 6;
+}
+.display4{
+  border:4px solid yellow;
+  width: 100%;
+  height: 100%;
+  grid-row-start: 2;
+  grid-row-end: 5;
+  grid-column-start: 4;
+  grid-column-end: 6;
+}
+</style>
+</head>
+
+<body> <!-- main body code-->
+
+<div id="invisibled"> <!-- invisible elements, like TFData loading script and datalist element-->
+<datalist id="ThreadOptions"></datalist>
+    <!-- loading TFT-->
+<script src="TFData.js"></script>
+</div>
+<div class="titleBox">
+    <span class="titleText"> Thread Input</span>
+</div>
+<div class="siteFrame">
+  
+<div class="settingBox">
+<div class="threadBoxMain"> <!-- all elements used to select s/c/e threads-->
+  <div id="sBox" class="threadBox"> <!-- all s thread selection elements-->
+    <!-- selection box -->
+<input list="ThreadOptions" id="sChoice" name="starting thread choice" class="threadChoice" onchange="colorPreview(0)"/>
+    <!-- randomizer button -->
+<button id="sRan" class="ran" onclick="randomize(0)">starting randomization</button> 
+  </div> 
+<div id="cBox" class="threadBox"> <!-- all c thread selection elements-->
+    <!-- selection box -->
+<input list="ThreadOptions" id="cChoice" name="control thread choice" class="threadChoice" onchange="colorPreview(1)" />
+     <!-- randomizer button -->
+<button id="cRan" class="ran" onclick="randomize(1)">control randomization</button>
+  </div>
+<div id="eBox" class="threadBox"> <!-- all e thread selection elements-->
+    <!-- selection box -->
+<input list="ThreadOptions" id="eChoice" name="ending thread choice" class="threadChoice" onchange="colorPreview(2)"/>
+     <!-- randomizer button -->
+<button id="eRan" class="ran" onclick="randomize(2)">ending randomization</button>
+</div>
+</div>
+<div class="quality"> <!-- quality slider elements-->
+  <h2 id="qDisplay" class="qNumber"> Gradient Quality: 5</h2>
+  <div class="slidecontainer"> <!-- quality slider-->
+  <input type="range" min="2" max="15" value="5" class="slider" id="qSlider" onchange="sliderUpdate()">
+  </div>
+  </div>
+<div class="runHousing">
+  <button id="run" onclick="myRUN()" class="runButton run-rest">run program</button>
+  <div class="extraRunStuff"></div>
+</div>
+<br>
+<div class="otherBox"> <!-- all elements for bez/lin and cmyk/lch selection-->
+  <div class="tabsbar">
+    <button id="calc" class="tab clickedTab" onclick="tabClick(0)">Calc</button>
+    <button id="color" class="tab unclickedTab" onclick="tabClick(1)">color</button>
+    <button id="other" class="tab unclickedTab" onclick="tabClick(2)">other</button>
+  </div>
+  <div class="advancedSettingsBody">
+    <div id="calcDiv" class="tabBody active"> 
+      <div id="calc mode"> <!-- bez/lin elements-->
+        <button id="bez" onclick="ccClick('bez','lin','calc')" class="ccButton clicked">bezier mode</button>
+        <br>
+        <input type="range" min="0" max="20" value = "10" class = "slider" id="bezSlider">
+        <br>
+         <!-- linear mode button-->
+        <button id="lin" onclick="ccClick('lin','bez','calc')" class="ccButton unclicked">linear mode</button>
+        <button id="equalDistances" onclick="toggleClick('equalDistances')" class="toggleButton unclicked">Equal Distances</button>
+      </div>
+    </div>
+    <div id="colorDiv" class="tabBody inactive">
+      <div id="color mode"> <!-- cmyk/lch elements -->
+        <button id="cmyk" onclick="ccClick('cmyk','lch','color')" class="ccButton clicked">cmyk</button>
+         <!-- lch mode button-->
+        <button id="lch" onclick="ccClick('lch','cmyk','color')" class="ccButton unclicked">lch</button>
+     </div>
+     </div>
+    <div id="otherDiv" class="tabBody inactive"> 
+      <form>
+       <input type="radio" id="display1Button" name="displayNum" value="display1" checked="true">
+       <label for="html">Black</label><br>
+       <input type="radio" id="display2Button" name="displayNum" value="display2">
+       <label for="css">Blue</label><br>
+       <input type="radio" id="display3Button" name="displayNum" value="display3">
+       <label for="javascript">Green</label><br>
+       <input type="radio" id="display4Button" name="displayNum" value="display4">
+       <label for="javascript">Yellow</label>
+      </form>
+    </div>
+      
+    </div>
+  </div>
+</div>
+
+<div class="displayBox">
+<ul class="textDisplay" id="textList" style="list-style-type:none;">
+</ul>
+<canvas id="display1" class="display1 active" name="displayBox"> </canvas>
+<canvas id="display2" class="display2 inactive" name="displayBox"></canvas>
+<canvas id="display3" class="display3 inactive" name="displayBox"></canvas>
+<canvas id="display4" class="display4 inactive" name="displayBox"></canvas>
+</div>
+
+</div>
+<script> /* javascript*/
+  var settings = { /* settings variable will be properly filled out in the myRUN function */
+    "sID": 0,
+    "cID": 0,
+    "eID": 0,
+    "calcMode": "bez",
+    "colorMode": "cmyk",
+    "quality": "7", /* haven't made a ui element for this yet */
+    "equalDistances": 0,
+    "bezStrength": 1,
+  };
+  var outPut = [];
+  /* datalist init. */
+  var list = document.getElementById("ThreadOptions"); /* grabbing the ThreadOptions element so we can use it. */
+  let TFLength = TFT.length; /* bog standard iteration for all objects in the array */
+  for (i=0;i<TFLength;i++) {
+    var thread = document.createElement('option');
+    let spacer = " | ";
+    let tNumber = TFT[i].threadNumber;
+    let tName = TFT[i].threadName;
+    var label = tNumber.concat(spacer);
+    label = label.concat(tName);
+    thread.value = tNumber; /*value the computer uses */
+    thread.label = label; /* value the user sees */
+    list.appendChild(thread);
+  };
+  /* end globals segment */
+
+
+/* CALC/COLOR MODE BUTTON CLICK FUNCTIONS*/
+function ccClick(Clicked,Partner,type){ /* swaps css stylings when lin/bez and cmyk/lch buttons are clicked */
+  let clickedButton = document.getElementById(Clicked);
+  let partnerButton = document.getElementById(Partner);
+  let cBox = document.getElementById("cBox");
+  let cChoice = document.getElementById("cChoice");
+  let cRan = document.getElementById("cRan");
+  var TorF = false;
+  clickedButton.className = "ccButton clicked";
+  partnerButton.className = "ccButton unclicked";  /* sets the css classes so the user can see their click's effect. also used later in myRUN*/
+  if (document.getElementById("bez").className == "ccButton unclicked"){
+    TorF = true;
+  }
+  cBox.disabled = TorF;
+  cChoice.disabled = TorF;
+  cRan.disabled = TorF;
+}
+  /* end mode button segment */
+function tabClick(id){
+  let tabNames = ["calc","color","other"];
+  for (i=0;i<tabNames.length;i++){
+    if (i==id){
+      document.getElementById(`${tabNames[i]}`).className = "tab clickedTab";
+      document.getElementById(`${tabNames[i]}Div`).className = "tabBody active";
+    }else{
+      document.getElementById(`${tabNames[i]}`).className = "tab unclickedTab";
+      document.getElementById(`${tabNames[i]}Div`).className = "tabBody inactive";
+    }
+  }
+}
+function toggleClick(id){
+  let prevState = document.getElementById(id).className;
+  if (prevState == "toggleButton unclicked"){
+    document.getElementById(id).className = "toggleButton clicked";
+  }else{
+    document.getElementById(id).className = "toggleButton unclicked";
+  }
+  return
+}
+/* COLOR DISPLAY FUNCTION */
+function colorPreview(thread) { /* given a value (0,1,2) matching to s/c/e thread, updates the color preview canvas to match its current value */
+  let callNames = ["s","c","e"]; /* callNames and the passed thread var are used to interface...
+   with the dif. elements for a given thread. this method doesn't work for classed though */ 
+  let tNumber = document.getElementById(`${callNames[thread]}Choice`).value; 
+  let Address = findbyNumber(tNumber); 
+  if (Address ==null){ /* calls the invalidthread command so the css segment knows how to style the boxes*/
+    invalidThread(thread,"Invalid");
+    return
+  }else{
+    invalidThread(thread,"Valid");
+  }
+  let tColor = formatRGB(Address);
+  document.getElementById(`${callNames[thread]}Box`).style.backgroundColor = tColor;
+}
+
+function invalidThread(thread,validity){ /* sets class names for css styling when a thread selection switches between invalid and valid, or vice versa.*/
+  let callNames = ["s","c","e"]; 
+  let tChoice = document.getElementById(`${callNames[thread]}Choice`);
+  tChoice.className = `threadChoice thread${validity}`;
+}
+/* end color display section*/
+
+/* RANDOMIZER FUNCTION */
+function randomize(thread){ /*when a randomize button is clicked, picks a random thread from TFT and selects it.*/
+  let callNames=["s","c","e"];
+  let length = TFT.length;
+  let ranAddress = Math.floor(Math.random()*length);
+  document.getElementById(`${callNames[thread]}Choice`).value = TFT[ranAddress].threadNumber;
+  colorPreview(thread);
+};
+
+/* SLIDER FUNCTION*/
+function sliderUpdate(){ /* updates the text above the quality slider when the value changes.*/
+  let newVal = document.getElementById("qSlider").value;
+  let paraText = "Gradient Quality: ";
+  let sliderText = paraText.concat(newVal);
+  settings.quality = newVal;
+  document.getElementById("qDisplay").innerHTML = sliderText;
+}
+/* end slider segment*/
+
+/* RADIO BUTTON GROUP FUNCTION*/
+function valueofRadioGroup(name){
+  var radioButtons = document.getElementsByName(name);
+  for (radI = 0; radI < radioButtons.length ; radI++){
+    if (radioButtons[radI].checked){
+      let radioValue = radioButtons[radI].value;
+      return radioValue
+    }
+  }
+  console.log("a call of 'valueofRadioGroup' failed to find a checked button in the radio group");
+}
+
+function activateDisplay(activeId){
+  var radioBoxes = document.getElementsByName("displayBox");
+  for (actI = 0; actI <radioBoxes.length; actI++){
+    radioBoxes[actI].className = `${radioBoxes[actI].id} inactive`;
+  }
+  document.getElementById(activeId).className = `${activeId} active`;
+}
+
+/* MAIN BODY PATH FUNCTIONS*/
+function myRUN() {  /* updates settings global, and calls bodyCode*/
+  /*placeholder-- add a checker for invalid inputs on threads */
+  outPut = [];
+  let bezMode = document.getElementById("bez").className; /* initializing settings properly*/
+  if (bezMode!="ccButton clicked"){
+    settings.calcMode = 'lin';
+  }else{
+    settings.calcMode = 'bez';
+  };
+  let cmykMode = document.getElementById("cmyk").className;
+  if (cmykMode != "ccButton clicked"){
+    settings.colorMode = 'lch';
+  } else{
+    settings.colorMode = 'cmyk';
+  };
+  if (document.getElementById("equalDistances").className == "toggleButton unclicked"){
+    settings.equalDistances = 0;
+  }else{
+    settings.equalDistances = 1;
+  }
+  let callNames = ["s","c","e"];
+  settings.sID = findbyNumber(document.getElementById("sChoice").value);
+  settings.cID = findbyNumber(document.getElementById("cChoice").value);
+  settings.eID = findbyNumber(document.getElementById("eChoice").value);
+  settings.quality = Number(document.getElementById("qSlider").value);
+  settings.bezStrength = (document.getElementById("bezSlider").value)/10;
+  bodyCode();
+  /* ASK DAD ABOUT MILLIS() EQUIV, PUT IT HERE */
+  document.getElementById("run").className= "runButton run-click";
+  const myTimer = setTimeout(unclick,500);
+  
+}
+function unclick(){
+  console.log("this function has ran");
+  document.getElementById("run").className = "runButton run-rest";
+
+}
+
+function bodyCode(){ /* hub that calls functions based off of settings */
+  /* initializing outPut array */
+  let q = settings.quality;
+  outPut = new Array(q);
+  outPut[0] = TFT[settings.sID];
+  outPut[q-1] = TFT[settings.eID];
+  /* initializing desired colors array*/
+  var idealColors = new Array((q)-2); /* does not include start or end threads*/
+  if (settings.calcMode == "bez"){
+   idealColors = bezMode();
+  }else{
+    idealColors = linMode();
+  }
+  /* runs approximation code for each*/
+  for (bodyI = 1 ; bodyI < (q -1);bodyI++){
+    let idealCoords = idealColors[bodyI-1];
+    outPut[bodyI] = approx(idealCoords,bodyI);
+  }
+  display(outPut);
+}
+
+function display(outPut){ /* given an arry of threads, displays them in the "display" id canvas*/
+  let displayVal = valueofRadioGroup("displayNum");
+  activateDisplay(displayVal);
+  var dc = document.getElementById(displayVal);
+  var ctx = dc.getContext("2d"); 
+  let height = dc.clientHeight;
+  let width = dc.width;
+  let blockNum = outPut.length;
+  let widthOfBlock = width/blockNum;
+
+  /* clearing old color output*/
+  ctx.clearRect(0,0,dc.width,dc.height);
+
+  /* grabbing text list and removing all children*/
+  var textList = document.getElementById("textList"); 
+  while (textList.firstChild) { 
+    textList.firstChild.remove(); 
+  }
+  for (m=0;m<blockNum;m++){
+    let RGB = outPut[m].rgb;
+    let Color = `rgb(${RGB[0]}, ${RGB[1]}, ${RGB[2]})`;
+    let threadName = outPut[m].threadName;
+    let threadNumber = outPut[m].threadNumber;
+    let threadText = threadNumber.concat(" | ",threadName);
+    var threadListing = document.createElement('li');
+    threadListing.innerHTML = threadText;
+    textList.appendChild(threadListing);
+
+    ctx.fillStyle = Color;
+    ctx.fillRect((widthOfBlock*m),0,widthOfBlock,height);
+  }
+  /*
+  for (m=0;m<blockNum;m++){
+    let RGB = outPut[m].rgb;
+    let Color = `rgb(${RGB[0]}, ${RGB[1]}, ${RGB[2]})`;
+    ctx.fillStyle = Color;
+    ctx.fillRect((widthOfBlock*m),0,widthOfBlock,height);
+  }
+  */
+}
+
+function bezMode(){ /* uses settings variable to populate outPut array with threads. Mutually exclusive with linMode.*/
+  /* pulling graident quality*/
+  let q = settings.quality;
+  /* pre-loading outPut array with start and end threads*/
+  /* grabbing color coords for s/c/e -- this is a function bc we have multiple color modes to choose from*/
+  let sCoords = colorGrabfromTFT(settings.sID);
+  let cCoords = colorGrabfromTFT(settings.cID);
+  let eCoords = colorGrabfromTFT(settings.eID);
+  /* grabbing colorCols var*/
+  var colorCols = 4;
+  if ((settings.colorMode) =="lch"){
+    colorCols = 3;
+  };
+  let pointArray = linspace(1/(q),(q-1)/(q),(q-2));
+  /* initializing colorIdeals array; this will have a length of colorCols, and each entry will be the whole color 'strip'*/
+  var idealColors = new Array(q-2); 
+    for (j = 0; j <(q-2); j++){
+      var desiredColor = new Array(colorCols);
+      for (i = 0; i <colorCols; i++){
+        sSlice = sCoords[i];
+        cSlice = cCoords[i];
+        eSlice = eCoords[i];
+        desiredColor[i] = (settings.bezStrength*cSlice) + (Math.pow((1-pointArray[j]),2)*(sSlice-cSlice)) + (Math.pow(pointArray[j],2)*eSlice);
+      }
+      idealColors[j] = desiredColor;
+    }
+  return idealColors;
+  }
+
+function linMode(){ /* uses settings variable to populate outPut array with threads. Mutually exclusive with bezMode.*/
+  /* grabbing color mode and q*/
+  let q = settings.quality;
+  /* grabbing coords */
+  let sCoords = colorGrabfromTFT(settings.sID);
+  let eCoords = colorGrabfromTFT(settings.eID);
+  /* getting a var for how many 'color' values we're working with*/
+  var colorCols = 4;
+  if ((settings.colorMode) =="lch"){
+    colorCols = 3;
+  };
+  /* ideal coords */
+  var colorIdeals = new Array(colorCols);
+  for (i=0;i<colorCols;i++){
+    colorIdeals[i] = linspace(sCoords[i],eCoords[i],q);
+  };
+  var idealColors = new Array(q-2);
+  for (i=0;i<(q-2);i++){
+    var desiredColor = [colorIdeals[0][i+1]];
+    for (j=1;j<colorCols;j++){
+      desiredColor = desiredColor.concat(colorIdeals[j][i+1]);
+    };
+    idealColors[i] = desiredColor;
+  }
+  return idealColors;
+}
+/* end main body path segment*/
+
+/* UTILITY FUNCTION SEGMENT*/
+function findbyNumber(number){ /* given a thread's number, returns its corresponding TFT address; returns undefined if there is no matching thread*/
+  /* checks if the given number is a thread number; returns undefined if not. */
+    for (i=0;i<TFT.length;i++) {
+        let checkNumber = TFT[i].threadNumber;
+        if (checkNumber == number){
+          return i
+        };
+    };
+    return undefined;
+};
+
+function distanceCalc(pt1,pt2){ /* given two points in coordinate systems of the same length, returns the distance between the two. arrays must have the same length.*/
+  /* function is passed two arrays of the same size*/
+  let CoordNum = pt1.length;
+  if (CoordNum != pt2.length){
+    console.log("DistanceCalc was called with inputs that did not have matching lengths");
+    console.log(pt1);
+    console.log(pt2);
+    return
+  };
+  var distanceHold = 0;
+  for (l=0;l<CoordNum;l++){
+    let difHold = Math.pow(Math.abs(pt1[l]-pt2[l]),2);
+    distanceHold = distanceHold + difHold;
+  };
+  return distanceHold;
+}
+
+function colorGrabfromTFT(address){ /* given a TFT address, returns the thread's 'cmyk' or 'lch' property, depending on which is the currently selected colorMode.*/
+  var colorGrab = [];
+  if (isNaN(address)){
+    if (settings.colorMode == "cmyk"){
+      colorGrab = address.cmyk;
+    } else{
+      colorGrab = address.lch;
+
+    };
+    return colorGrab;
+  }
+  if (settings.colorMode == 'cmyk'){
+    colorGrab = TFT[address].cmyk;
+  } else{
+    colorGrab = TFT[address].lch;
+
+  };
+  return colorGrab;
+};
+
+function approx(ideal, arrayAddress){ /* given an ideal color in either color mode, returns the thread with the closest matching color*/
+  var closestThread = TFT[0];
+  var closestDistance = distanceCalc(colorGrabfromTFT(closestThread),ideal);
+  let TFTL = TFT.length;
+  for (k=1; k<TFTL; k++){
+    let testingThread = TFT[k];
+    let testingDistance = distanceCalc(ideal,colorGrabfromTFT(k));
+    if ((testingDistance < closestDistance)&&(isNew(testingThread))&&(equalDistances(testingThread,arrayAddress))){
+      closestThread = testingThread;
+      closestDistance = testingDistance;
+    };
+  };
+  return closestThread;
+}
+function equalDistances(testingThread, arrayAddress){ /* BETA: extra criteria for approx*/
+  if (settings.equalDistances ==0){
+    return true
+  }
+  if (arrayAddress <= 1){
+    return true
+  }
+  let prevThread = outPut[arrayAddress -1];
+  /* grabbing colors for all of those*/
+  let prevThreadCoord = colorGrabfromTFT(prevThread);
+  let testThreadCoord = colorGrabfromTFT(testingThread);
+  /* VARIABLE : MARGIN OF ERROR*/
+  let maxMargin = 50; /* this is a percent*/
+  let testDistanceToPrev = distanceCalc(testThreadCoord,prevThreadCoord);
+  let idealSegmentLength = (distanceCalc(colorGrabfromTFT(settings.sID),colorGrabfromTFT(settings.eID)))/(settings.quality);
+  let percentError = ((Math.abs(testDistanceToPrev - idealSegmentLength))/idealSegmentLength) *100;
+  if (percentError > maxMargin){
+    return false;
+  }else{
+    return true;
+  }
+
+}
+
+function isNew(newThread){ /* checks if a thread is already in the outPut variable; returns true if the thread is new*/
+  var dummy = true;
+  for (obj in outPut){
+    let newThreadName = newThread.threadName;
+    let objThreadName = outPut[obj].threadName;
+    if (newThreadName == objThreadName){
+      dummy = false;
+      return dummy
+    }
+  }
+  return dummy;
+}
+
+function formatRGB(Address){ /* given an address for TFT, formats the corresponding thread's rgb vals into a string compatible with ctx canvas styling*/
+  let RGB = TFT[Address].rgb; /* this function pulls the rgb data and formats it into a string
+   so it can be used for a fillStyle command*/
+  let Color = `rgb(${RGB[0]} ${RGB[1]} ${RGB[2]})`;
+  return Color
+}
+
+function linspace(sVal,eVal,numPoints){ /* given a starting val, end val, and number of points, makes an array of points linearly spaced between them*/
+  var outPut = new Array(numPoints);
+  let range = eVal-sVal;
+  for (j=0;j<numPoints;j++){
+    outPut[j] = sVal + (range/numPoints)*j;
+  };
+  return outPut;
+}
+/*end run segment */
+
+</script>
+</body>
+</html> 
